@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>부담임 교육 결과 관리자 확인</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --ink: #182230;
+      --muted: #667085;
+      --line: #d9e1ec;
+      --brand: #1d5fd1;
+      --good: #12805c;
+      --bad: #b42318;
+      --shadow: 0 14px 40px rgba(16, 24, 40, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    header {
+      background: #143f8f;
+      color: #fff;
+      padding: 28px 20px;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    main {
+      padding: 28px 0 48px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    p {
+      color: var(--muted);
+    }
+
+    header p {
+      color: rgba(255, 255, 255, .82);
+    }
+
+    .topLinks {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .topLinks a {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, .34);
+      border-radius: 7px;
+      padding: 9px 12px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .topLinks a:hover {
+      background: rgba(255, 255, 255, .18);
+    }
+
+    .topLinks span {
+      display: contents;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button, a.button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 14px;
+      background: var(--brand);
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    button.secondary {
+      background: #eef2f6;
+      color: var(--ink);
+    }
+
+    .tableScroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #eef4ff;
+      color: #1f3d7a;
+    }
+
+    .ok { color: var(--good); font-weight: 800; }
+    .bad { color: var(--bad); font-weight: 800; }
+    .muted { color: var(--muted); }
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+    }
+
+    body.locked header,
+    body.locked main {
+      display: none;
+    }
+
+    .lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .lockCard {
+      width: min(420px, 100%);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    .lockCard label {
+      display: grid;
+      gap: 8px;
+      margin: 18px 0;
+      font-weight: 800;
+    }
+
+    .lockCard input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    .lockCard input:focus {
+      outline: 3px solid #dbeafe;
+      border-color: var(--brand);
+    }
+
+    .errorText {
+      display: none;
+      color: var(--bad);
+      font-weight: 800;
+      margin: 8px 0 0;
+    }
+  </style>
+</head>
+<body class="locked">
+  <div class="lockScreen" id="lockScreen">
+    <section class="lockCard" role="dialog" aria-labelledby="lockTitle" aria-modal="true">
+      <h2 id="lockTitle">관리자 암호 입력</h2>
+      <p>결과 확인을 위해 관리자 암호를 입력하세요.</p>
+      <label>
+        암호
+        <input id="adminPassword" type="password" inputmode="numeric" autocomplete="current-password" placeholder="암호 입력">
+      </label>
+      <button type="button" id="unlockBtn">확인</button>
+      <p class="errorText" id="passwordError">암호가 올바르지 않습니다.</p>
+    </section>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <h1>부담임 교육 결과 관리자 확인</h1>
+      <p>이 브라우저에서 제출된 테스트 결과를 확인합니다.</p>
+      <nav class="topLinks" aria-label="교육 페이지 이동">
+        <a href="index.html">교육 선택 화면</a>
+        <a href="staff-edu.html">교육 페이지로 이동</a>
+        <span id="partProgramLinks"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h2>제출 결과</h2>
+      <p>정적 HTML 시연용 저장 방식이므로 결과는 제출한 컴퓨터/브라우저의 localStorage에 저장됩니다.</p>
+      <div class="actions">
+        <a class="button" href="staff-edu.html">교육 페이지로 이동</a>
+        <button type="button" id="downloadCsv">CSV 다운로드</button>
+        <button type="button" id="downloadJson">JSON 다운로드</button>
+        <button class="secondary" type="button" id="clearResults">저장 결과 삭제</button>
+      </div>
+    </section>
+
+    <section class="panel" id="summary"></section>
+    <section class="panel" id="details"></section>
+  </main>
+
+  <script>
+    const ADMIN_PASSWORD = "5205";
+    const lockScreen = document.getElementById("lockScreen");
+    const adminPassword = document.getElementById("adminPassword");
+    const passwordError = document.getElementById("passwordError");
+
+    function unlockAdmin() {
+      if (adminPassword.value === ADMIN_PASSWORD) {
+        sessionStorage.setItem("staffEduAdminUnlocked", "true");
+        lockScreen.style.display = "none";
+        document.body.classList.remove("locked");
+        passwordError.style.display = "none";
+        return;
+      }
+      passwordError.style.display = "block";
+      adminPassword.value = "";
+      adminPassword.focus();
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", unlockAdmin);
+    adminPassword.addEventListener("keydown", event => {
+      if (event.key === "Enter") unlockAdmin();
+    });
+
+    if (sessionStorage.getItem("staffEduAdminUnlocked") === "true") {
+      lockScreen.style.display = "none";
+      document.body.classList.remove("locked");
+    } else {
+      adminPassword.focus();
+    }
+
+    const partPrograms = [
+      { title: "순찰파트 교육", url: "https://kanganedupart.github.io/kangan-edu/staff-edu.html" }
+      // 새 파트 교육 페이지는 아래처럼 한 줄씩 추가하면 됩니다.
+      // { title: "예시 파트 교육", url: "https://example.com/part-edu.html" }
+    ];
+
+    document.getElementById("partProgramLinks").innerHTML = partPrograms.map(program => (
+      `<a href="${program.url}" target="_blank" rel="noopener">${program.title}</a>`
+    )).join("");
+
+    const results = JSON.parse(localStorage.getItem("staffEduResults") || "[]");
+    const summary = document.getElementById("summary");
+    const details = document.getElementById("details");
+
+    function formatDate(value) {
+      return new Date(value).toLocaleString("ko-KR", { hour12: false });
+    }
+
+    function render() {
+      if (!results.length) {
+        summary.innerHTML = '<div class="empty">아직 제출된 결과가 없습니다.</div>';
+        details.innerHTML = '';
+        return;
+      }
+
+      summary.innerHTML = `
+        <div class="tableScroll">
+          <table>
+            <thead>
+              <tr><th>번호</th><th>이름</th><th>점수</th><th>정답률</th><th>제출일시</th></tr>
+            </thead>
+            <tbody>
+              ${results.map((item, index) => `
+                <tr>
+                  <td>${index + 1}</td>
+                  <td>${item.name}</td>
+                  <td>${item.score} / ${item.total}</td>
+                  <td>${item.percent}%</td>
+                  <td>${formatDate(item.submittedAt)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      details.innerHTML = results.map((item, index) => `
+        <section>
+          <h3>${index + 1}. ${item.name} 님 세부 결과 <span class="muted">(${item.score}/${item.total}, ${formatDate(item.submittedAt)})</span></h3>
+          <div class="tableScroll">
+            <table>
+              <thead><tr><th>문항</th><th>제출 답안</th><th>정답</th><th>결과</th></tr></thead>
+              <tbody>
+                ${item.details.map(detail => `
+                  <tr>
+                    <td>${detail.number}. ${detail.question}</td>
+                    <td>${detail.selected || "미응답"}</td>
+                    <td>${detail.answer}</td>
+                    <td class="${detail.correct ? "ok" : "bad"}">${detail.correct ? "정답" : "오답"}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `).join("");
+    }
+
+    function download(name, type, text) {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("downloadJson").addEventListener("click", () => {
+      download("staff-edu-results.json", "application/json;charset=utf-8", JSON.stringify(results, null, 2));
+    });
+
+    document.getElementById("downloadCsv").addEventListener("click", () => {
+      const rows = [["이름", "점수", "총점", "정답률", "제출일시", "문항", "질문", "제출답안", "정답", "결과"]];
+      results.forEach(item => {
+        item.details.forEach(detail => {
+          rows.push([item.name, item.score, item.total, item.percent + "%", formatDate(item.submittedAt), detail.number, detail.question, detail.selected || "미응답", detail.answer, detail.correct ? "정답" : "오답"]);
+        });
+      });
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+      download("staff-edu-results.csv", "text/csv;charset=utf-8", "\ufeff" + csv);
+    });
+
+    document.getElementById("clearResults").addEventListener("click", () => {
+      if (!confirm("이 브라우저에 저장된 제출 결과를 삭제할까요?")) return;
+      localStorage.removeItem("staffEduResults");
+      location.reload();
+    });
+
+    render();
+  </script>
+</body>
+</html>
